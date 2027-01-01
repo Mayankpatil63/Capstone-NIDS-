@@ -5,14 +5,13 @@ Local-first Network Intrusion Detection System pairing deterministic signature r
 ## Live Landing Page & Downloads
 - **Web App & Downloads:** https://nids-sentinel-app.web.app
 - **Auth:** Firebase Authentication (Google Sign-In & Email/Password)
-- **Database & Keep-Alive:** Supabase Postgres (`ap-south-1`) + 12-hour `pg_cron` & GitHub Actions keep-alive workflow (`.github/workflows/keepalive.yml`)
 
 ## Repository Layout
 - `capstone-project/backend/` — FastAPI API, Scapy live packet capture (`Npcap` / `libpcap`), 45-feature flow extractor, rules + ML/1D-CNN detection pipeline, optional local SmolLM2/ChromaDB helper, and pytest suite.
 - `capstone-project/app/` — React Native / Expo Web SOC dashboard (`Live Monitor`, `Alert History`, `How It Works`) with light/dark theme toggle.
 - `capstone-project/scripts/` — Slim PyInstaller Windows `.exe` builder and cross-platform bundle packager.
 - `frontend 1/NIDS/` — Vite + React landing page, downloadable bundles, interactive Alert Inbox preview, threshold simulator, Benchmarks, Compare table, About/Team, and Firebase Google Auth portal.
-- `.github/workflows/` — Automated Supabase keep-alive cron (`keepalive.yml`) and cross-platform sensor build workflow (`build-sensors.yml`).
+- `.github/workflows/` — Cross-platform sensor build workflow (`build-sensors.yml`).
 
 ## Quick Install (All Python & Capture Requirements)
 - **Windows (PowerShell as Admin):**
@@ -35,6 +34,8 @@ Local-first Network Intrusion Detection System pairing deterministic signature r
 - **Shubhra Gharat** — Detection Rules, QA & Local AI Helper
 
 ## Local Notes
-- Secrets and large local artifacts (`.env`, `.env.local`, `nids_sentinel.db`, `*.gguf`, `assistant_chroma/`, `webhook_config.json`, `rf_*.joblib`) are excluded via `.gitignore`.
+- Secrets and large local artifacts (`.env`, `.env.local`, 
+ids_sentinel.db`, `*.gguf`, `assistant_chroma/`, `webhook_config.json`, `rf_*.joblib`) are excluded via `.gitignore`.
 - Run the local backend + SOC dashboard with `python capstone-project/run_local.py`.
-- Run the landing page locally with `npm --prefix "frontend 1/NIDS" run dev`.
+- Run the landing page locally with 
+pm --prefix "frontend 1/NIDS" run dev`.
