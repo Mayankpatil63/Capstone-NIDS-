@@ -1,0 +1,122 @@
+/* Scoped Help Scout "Reasons to switch" section layout
+ * Adapted to the page's Resend-obsidian surfaces while preserving
+ * the exact Archivo / DM Sans typography and 3-column monumental numeral rhythm.
+ */
+@scope (.reasons-to-switch-root) {
+  :scope {
+    isolation: isolate;
+    --space: clamp(0.5rem, calc(0.653vw + 0.347rem), 1rem);
+    --body-size: clamp(0.875rem, calc(0.163vw + 0.837rem), 1rem);
+    display: block;
+    color: var(--ns-muted, #a1a1aa);
+    background: var(--ns-bg-alt, #07080a);
+    font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: var(--body-size);
+    line-height: 1.5;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .reasons {
+    padding: calc(var(--space) * 4.5) 0 calc(var(--space) * 1.5);
+  }
+
+  .container {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  h2 {
+    color: var(--ns-ink, #ffffff);
+    font-family: 'Archivo', 'DM Sans', ui-sans-serif, sans-serif;
+    font-size: clamp(1.35rem, calc(0.49vw + 1.2rem), 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.024em;
+    line-height: 1.15;
+    margin: 0 0 calc(var(--space) * 3.25);
+  }
+
+  .statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--space) * 3.5) calc(var(--space) * 3);
+    border-top: 1px solid var(--ns-line, rgba(255, 255, 255, 0.08));
+    padding-top: calc(var(--space) * 2.5);
+  }
+
+  .statistic {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .label {
+    display: block;
+    font-family: 'DM Sans', ui-sans-serif, sans-serif;
+    font-size: clamp(0.95rem, calc(0.2vw + 0.88rem), 1.1rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ns-signal-hi, #38bdf8);
+    line-height: 1.4;
+    margin-bottom: calc(var(--space) * 0.45);
+  }
+
+  .stat-value {
+    display: flex;
+    padding: 0 0 calc(var(--space) * 0.55);
+  }
+
+  .number-wrapper {
+    display: flex;
+    align-items: baseline;
+    color: var(--ns-ink, #ffffff);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .number {
+    font-family: 'Archivo', 'DM Sans', ui-sans-serif, sans-serif;
+    font-size: clamp(3.375rem, calc(7.1vw + 1.25rem), 7.25rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+  }
+
+  .percent {
+    align-self: flex-start;
+    margin-top: 0.06em;
+    margin-left: 0.06em;
+    font-family: 'Archivo', 'DM Sans', ui-sans-serif, sans-serif;
+    font-size: clamp(1.9rem, calc(3vw + 1rem), 3.75rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ns-dim, #71717a);
+  }
+
+  .description {
+    max-width: 30ch;
+    margin-top: calc(var(--space) * 0.25);
+  }
+
+  p {
+    font-size: var(--body-size);
+    line-height: 1.5;
+    color: var(--ns-dim, #71717a);
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    .statistics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .statistics {
+      grid-template-columns: 1fr;
+      gap: calc(var(--space) * 3.5);
+    }
+  }
+}

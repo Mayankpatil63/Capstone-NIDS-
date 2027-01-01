@@ -1,0 +1,460 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html {
+  color-scheme: dark;
+  --soc-bg: #050505;
+  --soc-surface-btn: #0e0e0e;
+  --soc-accent: #ffffff;
+  --soc-primary-fg: #050505;
+  --soc-brass: #e6c280;
+  --soc-accent-rgb: 255, 255, 255;
+  --soc-topline: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 40%,
+    rgba(230, 194, 128, 0.35) 50%,
+    rgba(255, 255, 255, 0.24) 60%,
+    transparent 100%
+  );
+  background-color: #050505;
+  color: #e5e5e5;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #050505;
+  color: #e5e5e5;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+body [dir='auto'],
+body input,
+body textarea,
+body button {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.036em;
+  line-height: 1.08;
+}
+
+.font-mono,
+.tabular-nums {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.soc-micro-label {
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+
+/* Skip link for keyboard navigation */
+.soc-skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 10000;
+  background: #ffffff;
+  color: #050505;
+  padding: 10px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #ffffff;
+  transition: top 140ms ease;
+}
+.soc-skip-link:focus {
+  top: 12px;
+  outline: 2px solid #e6c280;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   5-Layer Eclipse Atmospheric Backdrop
+   ============================================================ */
+.soc-bg-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #050505;
+}
+
+.soc-eclipse-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 58% at 74% 12%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 70%),
+    radial-gradient(48% 42% at 22% 86%, rgba(230, 194, 128, 0.04) 0%, rgba(230, 194, 128, 0.01) 42%, transparent 72%);
+}
+
+.soc-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.soc-bg-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 86% 80% at 50% 42%,
+    transparent 32%,
+    rgba(5, 5, 5, 0.72) 100%
+  );
+}
+
+.soc-bg-topline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--soc-topline);
+}
+
+/* ============================================================
+   Core Obsidian Surfaces & Cursor-Tracking Specular Spotlight
+   ============================================================ */
+.soc-glass {
+  position: relative;
+  border-radius: 4px !important;
+  backdrop-filter: blur(18px) saturate(100%);
+  -webkit-backdrop-filter: blur(18px) saturate(100%);
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.96);
+}
+
+.soc-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.045) 0%,
+    transparent 60%
+  );
+  transition: opacity 200ms ease;
+}
+
+@media (hover: hover) {
+  .soc-glass:hover::after {
+    opacity: 1;
+  }
+}
+
+.soc-masthead {
+  position: relative;
+  border-radius: 4px !important;
+  backdrop-filter: blur(22px) saturate(100%);
+  -webkit-backdrop-filter: blur(22px) saturate(100%);
+  box-shadow: 0 18px 46px -26px rgba(0, 0, 0, 0.98);
+}
+
+.soc-masthead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.045) 0%,
+    transparent 60%
+  );
+  transition: opacity 200ms ease;
+}
+
+@media (hover: hover) {
+  .soc-masthead:hover::after {
+    opacity: 1;
+  }
+}
+
+.soc-hero-inverted {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #ffffff !important;
+  border-top-color: #ffffff !important;
+  border-radius: 4px !important;
+  box-shadow: 0 20px 48px -22px rgba(255, 255, 255, 0.16) !important;
+}
+
+.soc-hero-inverted::after {
+  display: none !important;
+}
+
+.soc-card-3d {
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.96);
+}
+
+/* Geometry harmonization: snap nested rounded-2xl/xl/lg inside obsidian surfaces to sharp 4px */
+.soc-glass .rounded-2xl,
+.soc-glass .rounded-xl,
+.soc-glass .rounded-lg,
+.soc-masthead .rounded-2xl,
+.soc-masthead .rounded-xl,
+.soc-masthead .rounded-lg {
+  border-radius: 4px !important;
+}
+
+.soc-header-rule {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  padding-bottom: 14px;
+}
+
+.soc-tabbar-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 82px;
+  height: 28px;
+  pointer-events: none;
+  z-index: 48;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 5, 5, 0.92) 100%);
+}
+
+/* ============================================================
+   Motion, Gliding Thumbs, Toasts & Press Physics
+   ============================================================ */
+.soc-interactive-card {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .soc-interactive-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.28) !important;
+  }
+}
+
+.soc-segment-thumb {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width;
+}
+
+@keyframes socToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, -14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+.soc-toast {
+  animation: socToastIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes socThreatPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.22;
+  }
+}
+
+.soc-threat-pulse {
+  animation: socThreatPulse 950ms ease-in-out infinite;
+}
+
+/* Global tactile press feedback */
+[role='button'],
+[role='radio'],
+[role='tab'],
+button,
+a,
+.soc-pressable {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 140ms ease-out,
+    background-color 140ms ease-out,
+    opacity 140ms ease-out,
+    filter 140ms ease-out,
+    transform 75ms ease-out;
+}
+
+@media (hover: hover) {
+  [role='button']:hover,
+  [role='radio']:hover,
+  [role='tab']:hover,
+  button:hover,
+  .soc-pressable:hover {
+    filter: brightness(1.08);
+  }
+}
+
+[role='button']:active,
+[role='radio']:active,
+[role='tab']:active,
+button:active,
+.soc-pressable:active {
+  transform: scale(0.98);
+}
+
+button:disabled:active,
+[aria-disabled='true']:active {
+  transform: none;
+}
+
+[aria-modal='true'],
+[role='dialog'] {
+  overscroll-behavior: contain;
+}
+
+/* Sharp zero-radius 6px scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) #050505;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #050505;
+  border-radius: 0;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-radius: 0;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.38);
+}
+
+:focus-visible {
+  outline: 1px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Mandatory Accessibility & Resilience Media Queries
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .soc-interactive-card,
+  .soc-segment-thumb,
+  [role='button'],
+  [role='radio'],
+  [role='tab'],
+  button,
+  a,
+  .soc-pressable {
+    transition: opacity 180ms ease !important;
+    transform: none !important;
+  }
+  .soc-interactive-card:hover {
+    transform: none !important;
+  }
+  .soc-toast,
+  .soc-threat-pulse {
+    animation: none !important;
+  }
+  button:active,
+  [role='button']:active,
+  .soc-pressable:active {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .soc-glass,
+  .soc-masthead,
+  .soc-tablist,
+  .soc-topnav,
+  .soc-bottom-tabbar,
+  [role='tablist'] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #0e0e0e !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .soc-glass,
+  .soc-masthead {
+    background-color: #000000 !important;
+    border-color: rgba(255, 255, 255, 0.58) !important;
+  }
+  :focus-visible {
+    outline: 1px solid #ffffff !important;
+    outline-offset: 2px !important;
+  }
+}
+
+.gradient-ascii-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gradient-ascii-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Light Theme Mode (Monochrome inversion preserves brass & crimson hues)
+   ============================================================ */
+html[data-theme='light'] {
+  color-scheme: light;
+  background-color: #fafafa;
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-theme='light'] img,
+html[data-theme='light'] video,
+html[data-theme='light'] .soc-theme-toggle-keep,
+html[data-theme='light'] [data-theme-keep] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-theme='light'] * {
+  scrollbar-color: rgba(255, 255, 255, 0.25) #0b0b0c;
+}

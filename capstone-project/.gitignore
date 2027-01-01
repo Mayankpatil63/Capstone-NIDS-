@@ -1,0 +1,40 @@
+# Env / Secrets
+.env
+.env.local
+
+# Python / Backend
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+backend/nids_sentinel.db
+
+# Runtime Assistant & Webhook local state (never commit user data or 258 MB GGUF packs)
+backend/data/models/*.gguf
+backend/data/assistant_chroma/
+backend/data/webhook_config.json
+
+# Large ML datasets and RF model binaries (>100MB GitHub limit)
+backend/ml/data/
+backend/ml/artifacts/rf_binary.joblib
+backend/ml/artifacts/rf_multiclass.joblib
+backend/ml/artifacts/*.log
+backend/ml/artifacts/*.tmp
+
+# Node / Expo / Web build outputs
+app/node_modules/
+node_modules/
+app/.expo/
+app/dist/
+app/web-build/
+
+# OS / Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

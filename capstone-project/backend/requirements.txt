@@ -1,0 +1,37 @@
+# FastAPI & ASGI server
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+websockets>=14.0
+pydantic>=2.10.0
+
+# Packet capture & network simulation
+scapy>=2.6.0
+psutil>=6.0.0
+
+# Data processing & Machine Learning
+pandas>=2.2.0
+numpy>=2.1.0
+scikit-learn>=1.6.0
+joblib>=1.4.0
+
+# Deep Learning (1D-CNN classifier)
+torch>=2.5.0
+
+# Async database persistence
+sqlalchemy[asyncio]>=2.0.36
+aiosqlite>=0.20.0
+
+# Lightweight On-Device Helper Assistant (optional SmolLM2 GGUF pack + ChromaDB guide)
+chromadb>=1.5.0
+# On Windows Python 3.13, install via CPU wheel index to avoid 0xc000001d Illegal Instruction:
+#   pip install "llama-cpp-python==0.3.2" --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python==0.3.2
+
+# Testing & utilities
+pytest>=8.3.0
+pytest-asyncio>=0.25.0
+httpx>=0.28.0
+python-multipart>=0.0.20
+python-dotenv>=1.0.0
+# Optional PostgreSQL async driver for NIDS_DB_URL=postgresql+asyncpg://...
+# asyncpg>=0.30.0

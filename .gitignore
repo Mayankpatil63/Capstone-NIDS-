@@ -1,0 +1,47 @@
+# Env & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Node / Web builds
+node_modules/
+.expo/
+app/dist/
+web-build/
+.firebase/
+.vercel/
+firebase-debug.log*
+
+# Python / Backend
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+build/
+*.spec.bak
+
+# Local runtime state & databases
+*.db
+*.sqlite
+*.sqlite3
+capstone-project/backend/nids_sentinel.db
+capstone-project/backend/data/models/*.gguf
+capstone-project/backend/data/assistant_chroma/
+capstone-project/backend/data/webhook_config.json
+
+# Large ML datasets & heavy joblib models (>100MB GitHub limit)
+capstone-project/backend/ml/data/
+capstone-project/backend/ml/artifacts/rf_binary.joblib
+capstone-project/backend/ml/artifacts/rf_multiclass.joblib
+capstone-project/backend/ml/artifacts/*.log
+capstone-project/backend/ml/artifacts/*.tmp
+
+# OS / Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

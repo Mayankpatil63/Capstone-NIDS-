@@ -1,0 +1,5 @@
+{
+  "projects": {
+    "default": "nids-sentinel-app"
+  }
+}

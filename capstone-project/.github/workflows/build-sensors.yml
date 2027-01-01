@@ -1,0 +1,55 @@
+name: Build Cross-Platform Sensor Binaries
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-sensor:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: nids-sensor-windows-x86_64.exe
+            binary: dist/nids-sensor.exe
+          - os: ubuntu-latest
+            artifact: nids-sensor-linux-x86_64
+            binary: dist/nids-sensor
+          - os: macos-latest
+            artifact: nids-sensor-macos-arm64
+            binary: dist/nids-sensor
+
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: capstone-project
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Linux libpcap
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libpcap-dev
+
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip && python -m pip install scapy pyinstaller
+
+      - name: Build single-file sensor binary
+        run: python scripts/build_sensor_exe.py
+
+      - name: Rename artifact
+        shell: bash
+        run: mv "${{ matrix.binary }}" "dist/${{ matrix.artifact }}"
+
+      - name: Upload sensor binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: capstone-project/dist/${{ matrix.artifact }}
