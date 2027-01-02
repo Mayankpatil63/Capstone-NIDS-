@@ -122,6 +122,11 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
           label: '2. Open app after dragging to Applications',
           cmd: 'xattr -dr com.apple.quarantine "/Applications/NIDS Sentinel.app" && open "/Applications/NIDS Sentinel.app"',
         },
+        {
+          id: 'mac-curl',
+          label: '3. Direct terminal download (optional)',
+          cmd: `curl -L -o NIDS-Sentinel-macOS.dmg "${INSTALLER_FILES.macos.url}"`,
+        },
       ],
     },
     linux: {
@@ -147,6 +152,11 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
           id: 'lin-cap',
           label: '3. Optional non-root capture capability',
           cmd: 'sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f ~/.local/share/nids-sentinel/.venv/bin/python3)',
+        },
+        {
+          id: 'lin-curl',
+          label: '4. Direct terminal download (optional)',
+          cmd: `curl -L -o NIDS-Sentinel-Linux-x86_64.AppImage "${INSTALLER_FILES.linux.url}"`,
         },
       ],
     },
