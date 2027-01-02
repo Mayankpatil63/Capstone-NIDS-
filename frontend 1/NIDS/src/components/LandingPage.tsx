@@ -380,8 +380,7 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
                 >
                   <motion.a
                     whileTap={{ scale: 0.98 }}
-                    href="/downloads/nids-sentinel-app.zip"
-                    download="nids-sentinel-app.zip"
+                    href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/NIDS-Sentinel-Setup.exe"
                     className="ns-btn ns-btn-primary"
                   >
                     <Download size={16} />
@@ -520,9 +519,9 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
               <div className="ns-section-head">
                 <h2>Downloads.</h2>
                 <p>
-                  Complete All-in-One app bundle (Web UI + FastAPI + trained ML/1D-CNN models +
-                  Windows sensor + 1-click launcher), plus slim remote sensor add-ons and separate
-                  CLI commands for Python, Npcap, and the local AI helper pack.
+                  Native installers for Windows (.exe), macOS (.dmg with .app), and Linux
+                  (.AppImage) — each bundling the Web UI, FastAPI backend, trained ML/1D-CNN
+                  models, and the 258 MB SmolLM2 AI Helper Pack.
                 </p>
               </div>
 
@@ -829,8 +828,7 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
               <div className="ns-hero-cta">
                 <motion.a
                   whileTap={{ scale: 0.98 }}
-                  href="/downloads/nids-sentinel-app.zip"
-                  download="nids-sentinel-app.zip"
+                  href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/NIDS-Sentinel-Setup.exe"
                   className="ns-btn ns-btn-primary"
                 >
                   <Download size={16} />
@@ -855,7 +853,13 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
             <div className="ns-footer-links">
               <a href="#downloads">Downloads</a>
               <a href="#download-ai-pack">AI Helper Pack</a>
-              <a href="/downloads/SHA256SUMS.txt" download="SHA256SUMS.txt">Checksums</a>
+              <a
+                href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/SHA256SUMS.txt"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Checksums
+              </a>
               <a href="#accuracy">Benchmarks</a>
               <a href="#compare">Compare</a>
               <a href="#deploy">Deploy</a>
