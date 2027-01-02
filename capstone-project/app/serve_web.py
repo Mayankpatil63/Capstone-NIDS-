@@ -159,10 +159,9 @@ def _render_dynamic_shell(request_path: str) -> Response:
         f'<meta name="nids-backend-status" content="{status}" />'
         f'<meta name="nids-capture-mode" content="{mode}" />'
         f'<meta name="nids-route" content="{safe_route}" />'
-        f'<meta name="color-scheme" content="dark" />'
+        f'<meta name="color-scheme" content="dark light" />'
         f'<meta name="theme-color" content="#050505" />'
         f'<link rel="icon" type="image/svg+xml" href="/favicon.svg" />'
-        f'<style>html,body{{background:#050505!important;color:#e5e5e5;color-scheme:dark;}}</style>'
     )
     if "</head>" in html:
         html = html.replace("</head>", f"  {meta_tag}\n</head>", 1)

@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Cpu, Download, FileArchive, Terminal } from 'lucide-react';
 import { SpotlightSurface } from './SpotlightSurface';
 import {
-  getAiPackDownloadUrl,
   type AssistantPackStatus,
   type BundleManifest,
 } from '../lib/saasApi';
@@ -13,18 +12,22 @@ interface DownloadHubProps {
   assistantStatus: AssistantPackStatus | null;
 }
 
-type PlatformKey = 'windows' | 'linux' | 'macos';
+type PlatformKey = 'full' | 'windows' | 'linux' | 'macos';
 
 const SPRING = { type: 'spring' as const, stiffness: 360, damping: 36, mass: 0.9 };
 
+const AI_MODEL_URL =
+  'https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf';
+
 const TABS: { id: PlatformKey; label: string }[] = [
-  { id: 'windows', label: 'Windows (.zip)' },
-  { id: 'linux', label: 'Linux (.tar.gz)' },
-  { id: 'macos', label: 'macOS (.tar.gz)' },
+  { id: 'full', label: 'Complete App (.zip)' },
+  { id: 'windows', label: 'Win Sensor (.zip)' },
+  { id: 'linux', label: 'Linux Sensor' },
+  { id: 'macos', label: 'macOS Sensor' },
 ];
 
 export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
-  const [platform, setPlatform] = useState<PlatformKey>('windows');
+  const [platform, setPlatform] = useState<PlatformKey>('full');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showChecksums, setShowChecksums] = useState(false);
 
@@ -41,6 +44,7 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
   const artifacts = useMemo(() => {
     const byId = new Map((manifest?.artifacts ?? []).map((a) => [a.id, a]));
     return {
+      full: byId.get('full-app'),
       windows: byId.get('windows-sensor'),
       linux: byId.get('linux-sensor'),
       macos: byId.get('macos-sensor'),
@@ -56,69 +60,124 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
       kindLabel: string;
       description: string;
       prereq: string;
-      installAllCmd: string;
-      installAllNote: string;
-      command: string;
-      secondaryCmd?: { label: string; cmd: string };
+      commands: { id: string; label: string; cmd: string }[];
       fallbackUrl: string;
       fallbackName: string;
       fallbackSize: string;
     }
   > = {
-    windows: {
-      title: 'Windows Remote Sensor',
-      kindLabel: 'Native x64 executable',
+    full: {
+      title: 'Complete NIDS Sentinel App',
+      kindLabel: 'All-in-One: Web UI + FastAPI + ML/1D-CNN + Sensor',
       description:
-        'Single-file binary with embedded icon and Npcap startup checks. No Python or Git required on the monitored PC.',
+        'Everything needed to run NIDS Sentinel on your PC: the compiled React/Expo dashboard (with Light/Dark mode), FastAPI backend, all trained models (Random Forest, Isolation Forest, PyTorch 1D-CNN), nids-sensor.exe, and 1-click startup scripts.',
+      prereq:
+        'Install Python and Npcap (Windows) or libpcap-dev (Linux) using the separate commands below, then run START-NIDS-SENTINEL.bat or ./START-NIDS-SENTINEL.sh.',
+      commands: [
+        {
+          id: 'full-py-win',
+          label: '1. Install Python 3.13 (Windows PowerShell)',
+          cmd: 'winget install -e --id Python.Python.3.13',
+        },
+        {
+          id: 'full-npcap-win',
+          label: '2. Install Npcap driver (Windows PowerShell)',
+          cmd: 'winget install -e --id Insecure.Npcap',
+        },
+        {
+          id: 'full-linux-deps',
+          label: 'Linux (Ubuntu/Debian) Python + libpcap',
+          cmd: 'sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip libpcap-dev',
+        },
+        {
+          id: 'full-pip',
+          label: '3. Install Python packages (optional manual)',
+          cmd: 'pip install -r backend/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu',
+        },
+        {
+          id: 'full-start',
+          label: '4. Launch full app (Windows / Linux & macOS)',
+          cmd: '.\\START-NIDS-SENTINEL.bat   # Linux/macOS: sudo ./START-NIDS-SENTINEL.sh',
+        },
+      ],
+      fallbackUrl: '/downloads/nids-sentinel-app.zip',
+      fallbackName: 'nids-sentinel-app.zip',
+      fallbackSize: '~30 MB',
+    },
+    windows: {
+      title: 'Windows Remote Sensor (CLI Only)',
+      kindLabel: 'Add-on forwarder for extra monitored laptops',
+      description:
+        'Slim 12.4 MB executable (inside a zip) with no UI or Python required. Use this only on secondary Windows PCs to forward live traffic to your main NIDS Sentinel host.',
       prereq:
         'Install Npcap in WinPcap API-compatible Mode and run PowerShell as Administrator. Allow inbound TCP port 8005 on the host firewall.',
-      installAllCmd:
-        'winget install -e --id Python.Python.3.13; winget install -e --id Insecure.Npcap; pip install -r capstone-project/backend/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu',
-      installAllNote:
-        'Installs Python 3.13, Npcap, FastAPI, Scapy, ML/1D-CNN, and CPU AI helper packages in one go (skip Python if using only nids-sensor.exe).',
-      command:
-        '.\\nids-sensor.exe --server http://<SERVER_IP>:8005 --sensor-id win-node-1 --api-key <KEY>',
+      commands: [
+        {
+          id: 'win-npcap',
+          label: '1. Install Npcap driver (PowerShell)',
+          cmd: 'winget install -e --id Insecure.Npcap',
+        },
+        {
+          id: 'win-run',
+          label: '2. Run remote sensor (Admin PowerShell)',
+          cmd: '.\\nids-sensor.exe --server http://<SERVER_IP>:8005 --sensor-id win-node-1 --api-key <KEY>',
+        },
+      ],
       fallbackUrl: '/downloads/nids-sensor-windows.zip',
       fallbackName: 'nids-sensor-windows.zip',
       fallbackSize: '12.23 MB',
     },
     linux: {
-      title: 'Linux Sensor Bundle',
+      title: 'Linux Remote Sensor Bundle',
       kindLabel: 'Portable source bundle + ELF builder',
       description:
-        'Self-contained archive with Scapy capture modules, venv setup, and a one-command native ELF binary builder for Ubuntu, Debian, Fedora, Arch, and Kali.',
+        'Lightweight capture agent for Ubuntu, Debian, Fedora, Arch, and Kali servers forwarding live packets to your main NIDS Sentinel host.',
       prereq:
         'Python 3.10+ and libpcap-dev. Run with sudo, or grant raw-socket capabilities once via setcap.',
-      installAllCmd:
-        'sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip libpcap-dev && python3 -m venv .venv && source .venv/bin/activate && pip install --upgrade pip && pip install -r capstone-project/backend/requirements.txt',
-      installAllNote:
-        'Installs Python, venv, libpcap-dev, Scapy, FastAPI, ML/1D-CNN, and local AI packages in one command (Ubuntu/Debian).',
-      command:
-        'tar -xzf nids-sensor-linux.tar.gz && cd nids-sensor-linux && ./install-linux.sh',
-      secondaryCmd: {
-        label: 'Grant non-root capture capability',
-        cmd: 'sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f .venv/bin/python3)',
-      },
+      commands: [
+        {
+          id: 'lin-deps',
+          label: '1. Install Python + libpcap-dev',
+          cmd: 'sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip libpcap-dev',
+        },
+        {
+          id: 'lin-setup',
+          label: '2. Extract and run setup script',
+          cmd: 'tar -xzf nids-sensor-linux.tar.gz && cd nids-sensor-linux && ./install-linux.sh',
+        },
+        {
+          id: 'lin-cap',
+          label: '3. Optional non-root capture capability',
+          cmd: 'sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f .venv/bin/python3)',
+        },
+      ],
       fallbackUrl: '/downloads/nids-sensor-linux.tar.gz',
       fallbackName: 'nids-sensor-linux.tar.gz',
       fallbackSize: '20 KB',
     },
     macos: {
-      title: 'macOS Sensor Bundle',
+      title: 'macOS Remote Sensor Bundle',
       kindLabel: 'Portable source bundle + Mach-O builder',
       description:
-        'Supports Apple Silicon (arm64) and Intel Macs using built-in libpcap. Includes venv setup and a one-command native Mach-O build script.',
+        'Supports Apple Silicon (arm64) and Intel Macs using built-in libpcap to forward packets to your main NIDS Sentinel host.',
       prereq: 'macOS 12+, Python 3.10+, and sudo privileges for raw BPF packet capture.',
-      installAllCmd:
-        'brew install python@3.13 && python3 -m venv .venv && source .venv/bin/activate && pip install --upgrade pip && pip install -r capstone-project/backend/requirements.txt',
-      installAllNote:
-        'Installs Python 3.13 and all backend, Scapy, ML/1D-CNN, and AI helper requirements in one command (macOS ships libpcap built-in).',
-      command:
-        'tar -xzf nids-sensor-macos.tar.gz && cd nids-sensor-macos && ./install-macos.sh',
-      secondaryCmd: {
-        label: 'Start forwarding packets',
-        cmd: 'sudo ./run-sensor.sh --server http://<SERVER_IP>:8005 --sensor-id mac-node-1 --api-key <KEY>',
-      },
+      commands: [
+        {
+          id: 'mac-py',
+          label: '1. Install Python 3.13 (Homebrew)',
+          cmd: 'brew install python@3.13',
+        },
+        {
+          id: 'mac-setup',
+          label: '2. Extract and run setup script',
+          cmd: 'tar -xzf nids-sensor-macos.tar.gz && cd nids-sensor-macos && ./install-macos.sh',
+        },
+        {
+          id: 'mac-run',
+          label: '3. Start forwarding packets',
+          cmd: 'sudo ./run-sensor.sh --server http://<SERVER_IP>:8005 --sensor-id mac-node-1 --api-key <KEY>',
+        },
+      ],
       fallbackUrl: '/downloads/nids-sensor-macos.tar.gz',
       fallbackName: 'nids-sensor-macos.tar.gz',
       fallbackSize: '20 KB',
@@ -135,19 +194,21 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
     : info.fallbackSize;
 
   const packMeta = manifest?.ai_helper_pack;
-  const packAvailable = Boolean(assistantStatus?.model_installed || packMeta?.available);
   const packSize = assistantStatus?.model_size_mb
     ? `${assistantStatus.model_size_mb.toFixed(1)} MB`
     : packMeta?.size_mb
       ? `${packMeta.size_mb.toFixed(1)} MB`
       : '258.1 MB';
 
+  const aiCurlWin = `curl.exe -L --create-dirs -o backend\\data\\models\\SmolLM2-360M-Instruct-Q4_K_M.gguf "${AI_MODEL_URL}"`;
+  const aiCurlUnix = `curl -L --create-dirs -o backend/data/models/SmolLM2-360M-Instruct-Q4_K_M.gguf "${AI_MODEL_URL}"`;
+
   const checksumRows = (manifest?.artifacts ?? []).filter((a) => a.id !== 'web-dashboard');
 
   return (
     <div className="ns-download-grid">
       <SpotlightSurface className="ns-panel ns-download-main">
-        <div className="ns-segmented" role="tablist" aria-label="Target operating system">
+        <div className="ns-segmented" role="tablist" aria-label="Download bundle">
           {TABS.map((t) => {
             const isSelected = platform === t.id;
             return (
@@ -213,59 +274,28 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
               ) : null}
             </div>
 
-            <div className="ns-code-block">
-              <div className="ns-code-head">
-                <span className="ns-code-label">
-                  <Terminal size={12} />
-                  Quick start (sensor)
-                </span>
-                <button
-                  type="button"
-                  className="ns-copy-inline"
-                  onClick={() => void copy(`cmd-${platform}`, info.command)}
-                >
-                  {copiedId === `cmd-${platform}` ? <Check size={12} /> : <Copy size={12} />}
-                  {copiedId === `cmd-${platform}` ? 'Copied' : 'Copy'}
-                </button>
-              </div>
-              <code>{info.command}</code>
-            </div>
-
-            <div className="ns-code-block ns-code-block-muted">
-              <div className="ns-code-head">
-                <span className="ns-code-label">
-                  <Terminal size={12} />
-                  Install Python + all requirements (one command)
-                </span>
-                <button
-                  type="button"
-                  className="ns-copy-inline"
-                  onClick={() => void copy(`deps-${platform}`, info.installAllCmd)}
-                >
-                  {copiedId === `deps-${platform}` ? <Check size={12} /> : <Copy size={12} />}
-                  {copiedId === `deps-${platform}` ? 'Copied' : 'Copy'}
-                </button>
-              </div>
-              <code>{info.installAllCmd}</code>
-            </div>
-            <p className="ns-dl-note ns-dl-note-tight">{info.installAllNote}</p>
-
-            {info.secondaryCmd ? (
-              <div className="ns-code-block ns-code-block-muted">
+            {info.commands.map((c, idx) => (
+              <div
+                key={c.id}
+                className={`ns-code-block ${idx > 0 ? 'ns-code-block-muted' : ''}`}
+              >
                 <div className="ns-code-head">
-                  <span className="ns-code-label">{info.secondaryCmd.label}</span>
+                  <span className="ns-code-label">
+                    <Terminal size={12} />
+                    {c.label}
+                  </span>
                   <button
                     type="button"
                     className="ns-copy-inline"
-                    onClick={() => void copy(`cmd2-${platform}`, info.secondaryCmd!.cmd)}
+                    onClick={() => void copy(c.id, c.cmd)}
                   >
-                    {copiedId === `cmd2-${platform}` ? <Check size={12} /> : <Copy size={12} />}
-                    {copiedId === `cmd2-${platform}` ? 'Copied' : 'Copy'}
+                    {copiedId === c.id ? <Check size={12} /> : <Copy size={12} />}
+                    {copiedId === c.id ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <code>{info.secondaryCmd.cmd}</code>
+                <code>{c.cmd}</code>
               </div>
-            ) : null}
+            ))}
 
             <p className="ns-dl-note">
               <strong>Requirement:</strong> {info.prereq}
@@ -332,7 +362,7 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
         </AnimatePresence>
       </SpotlightSurface>
 
-      {/* Optional AI Helper Pack */}
+      {/* Optional AI Helper Pack — Direct Hugging Face Download + CLI */}
       <SpotlightSurface as="aside" id="download-ai-pack" className="ns-panel ns-ai-pack-card">
         <div className="ns-ai-pack-head">
           <Cpu size={15} />
@@ -340,8 +370,8 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
         </div>
         <h3>Local AI Helper Pack</h3>
         <p className="ns-dl-desc">
-          Quantized <code>SmolLM2-360M-Instruct</code> model with local ChromaDB documentation.
-          Answers software and log questions without training on your data or writing code.
+          Quantized <code>SmolLM2-360M-Instruct</code> model for on-device Q&amp;A over local
+          docs and NIDS logs. Hosted on Hugging Face for fast, unrestricted downloads.
         </p>
 
         <dl className="ns-pack-specs">
@@ -354,8 +384,8 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
             <dd>{packSize}</dd>
           </div>
           <div>
-            <dt>Server status</dt>
-            <dd>{packAvailable ? 'Installed on host' : 'Not detected'}</dd>
+            <dt>Source</dt>
+            <dd>Hugging Face CDN</dd>
           </div>
           <div>
             <dt>Execution</dt>
@@ -363,26 +393,56 @@ export function DownloadHub({ manifest, assistantStatus }: DownloadHubProps) {
           </div>
         </dl>
 
-        {packAvailable ? (
-          <motion.a
-            whileTap={{ scale: 0.98 }}
-            href={getAiPackDownloadUrl()}
-            download="SmolLM2-360M-Instruct-Q4_K_M.gguf"
-            className="ns-btn ns-btn-signal ns-btn-full"
-          >
-            <Download size={14} />
-            Get helper pack ({packSize})
-          </motion.a>
-        ) : (
-          <p className="ns-dl-note">
-            Place the GGUF file in <code>backend/data/models/</code> on your host to enable direct
-            downloads.
-          </p>
-        )}
+        <motion.a
+          whileTap={{ scale: 0.98 }}
+          href={AI_MODEL_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="ns-btn ns-btn-signal ns-btn-full"
+        >
+          <Download size={14} />
+          Download helper pack ({packSize})
+        </motion.a>
+
+        <div className="ns-code-block ns-code-block-muted">
+          <div className="ns-code-head">
+            <span className="ns-code-label">
+              <Terminal size={12} />
+              Windows command
+            </span>
+            <button
+              type="button"
+              className="ns-copy-inline"
+              onClick={() => void copy('ai-win', aiCurlWin)}
+            >
+              {copiedId === 'ai-win' ? <Check size={12} /> : <Copy size={12} />}
+              {copiedId === 'ai-win' ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <code>{aiCurlWin}</code>
+        </div>
+
+        <div className="ns-code-block ns-code-block-muted">
+          <div className="ns-code-head">
+            <span className="ns-code-label">
+              <Terminal size={12} />
+              Linux / macOS command
+            </span>
+            <button
+              type="button"
+              className="ns-copy-inline"
+              onClick={() => void copy('ai-unix', aiCurlUnix)}
+            >
+              {copiedId === 'ai-unix' ? <Check size={12} /> : <Copy size={12} />}
+              {copiedId === 'ai-unix' ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <code>{aiCurlUnix}</code>
+        </div>
 
         <p className="ns-ai-pack-foot">
-          Import the downloaded <code>.gguf</code> file once inside the desktop app. Core packet
-          detection runs with or without this pack.
+          Run the command inside the extracted <code>nids-sentinel-app/</code> folder. Core
+          packet detection and dashboard work with or without this pack.
         </p>
       </SpotlightSurface>
     </div>

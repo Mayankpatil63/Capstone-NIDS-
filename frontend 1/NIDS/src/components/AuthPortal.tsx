@@ -252,7 +252,7 @@ export function AuthPortal({
                     className="ns-btn ns-btn-primary ns-btn-full"
                   >
                     <Download size={15} />
-                    Download sensor
+                    Download app
                   </motion.a>
                   <button
                     type="button"

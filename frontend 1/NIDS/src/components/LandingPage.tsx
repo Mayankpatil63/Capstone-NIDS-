@@ -292,7 +292,7 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
                 {isSignedIn ? session?.username : 'Sign in'}
               </button>
               <a href="#downloads" className="ns-btn ns-btn-primary ns-btn-sm">
-                Download sensor
+                Download app
               </a>
               <button
                 type="button"
@@ -380,12 +380,12 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
                 >
                   <motion.a
                     whileTap={{ scale: 0.98 }}
-                    href="/downloads/nids-sensor-windows.zip"
-                    download="nids-sensor-windows.zip"
+                    href="/downloads/nids-sentinel-app.zip"
+                    download="nids-sentinel-app.zip"
                     className="ns-btn ns-btn-primary"
                   >
                     <Download size={16} />
-                    Download sensor
+                    Download app
                   </motion.a>
                   <motion.button
                     whileTap={{ scale: 0.98 }}
@@ -520,8 +520,9 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
               <div className="ns-section-head">
                 <h2>Downloads.</h2>
                 <p>
-                  Native 12.4 MB Windows executable plus portable Linux and macOS sensor bundles
-                  with one-command native build scripts.
+                  Complete All-in-One app bundle (Web UI + FastAPI + trained ML/1D-CNN models +
+                  Windows sensor + 1-click launcher), plus slim remote sensor add-ons and separate
+                  CLI commands for Python, Npcap, and the local AI helper pack.
                 </p>
               </div>
 
@@ -828,12 +829,12 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
               <div className="ns-hero-cta">
                 <motion.a
                   whileTap={{ scale: 0.98 }}
-                  href="/downloads/nids-sensor-windows.zip"
-                  download="nids-sensor-windows.zip"
+                  href="/downloads/nids-sentinel-app.zip"
+                  download="nids-sentinel-app.zip"
                   className="ns-btn ns-btn-primary"
                 >
                   <Download size={16} />
-                  Download sensor
+                  Download app
                 </motion.a>
                 <motion.button
                   whileTap={{ scale: 0.98 }}
