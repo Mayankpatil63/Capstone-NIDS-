@@ -852,7 +852,6 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
             <BrandMark size={22} />
             <div className="ns-footer-links">
               <a href="#downloads">Downloads</a>
-              <a href="#download-ai-pack">AI Helper Pack</a>
               <a
                 href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/SHA256SUMS.txt"
                 target="_blank"

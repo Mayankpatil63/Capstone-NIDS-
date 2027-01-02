@@ -746,6 +746,10 @@ html[data-theme='light'] .ns-root {
   align-items: start;
 }
 
+.ns-download-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .ns-download-main, .ns-ai-pack-card { padding: 30px; }
 .ns-dl-body { margin-top: 24px; }
 .ns-dl-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }

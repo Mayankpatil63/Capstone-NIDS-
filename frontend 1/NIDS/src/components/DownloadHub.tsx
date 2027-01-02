@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Cpu, Download, FileArchive, Terminal } from 'lucide-react';
+import { Check, Copy, Download, FileArchive, Terminal } from 'lucide-react';
 import { SpotlightSurface } from './SpotlightSurface';
 import {
   type AssistantPackStatus,
@@ -19,16 +19,13 @@ const SPRING = { type: 'spring' as const, stiffness: 360, damping: 36, mass: 0.9
 const RELEASE_BASE =
   'https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0';
 
-const AI_MODEL_URL =
-  'https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf';
-
 const TABS: { id: PlatformKey; label: string }[] = [
   { id: 'windows', label: 'Windows (.exe)' },
   { id: 'macos', label: 'macOS (.dmg)' },
   { id: 'linux', label: 'Linux (.AppImage)' },
 ];
 
-export function DownloadHub({ manifest: _manifest, assistantStatus }: DownloadHubProps) {
+export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantStatus }: DownloadHubProps) {
   const [platform, setPlatform] = useState<PlatformKey>('windows');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -137,15 +134,9 @@ export function DownloadHub({ manifest: _manifest, assistantStatus }: DownloadHu
   };
 
   const info = details[platform];
-  const packSize = assistantStatus?.model_size_mb
-    ? `${assistantStatus.model_size_mb.toFixed(1)} MB`
-    : '258.1 MB';
-
-  const aiCurlWin = `curl.exe -L --create-dirs -o backend\\data\\models\\SmolLM2-360M-Instruct-Q4_K_M.gguf "${AI_MODEL_URL}"`;
-  const aiCurlUnix = `curl -L --create-dirs -o backend/data/models/SmolLM2-360M-Instruct-Q4_K_M.gguf "${AI_MODEL_URL}"`;
 
   return (
-    <div className="ns-download-grid">
+    <div className="ns-download-grid ns-download-single">
       <SpotlightSurface className="ns-panel ns-download-main">
         <div className="ns-segmented" role="tablist" aria-label="Choose operating system">
           {TABS.map((t) => {
@@ -249,86 +240,6 @@ export function DownloadHub({ manifest: _manifest, assistantStatus }: DownloadHu
             <FileArchive size={13} />
             Verify SHA256SUMS.txt (GitHub Release)
           </a>
-        </div>
-      </SpotlightSurface>
-
-      {/* Standalone AI Helper Pack Mirror */}
-      <SpotlightSurface as="aside" id="download-ai-pack" className="ns-panel ns-ai-pack-card">
-        <div className="ns-ai-pack-head">
-          <Cpu size={15} />
-          <span>Included in installers</span>
-        </div>
-        <h3>Local AI Helper Pack</h3>
-        <p className="ns-dl-desc">
-          The quantized <code>SmolLM2-360M-Instruct</code> model is bundled directly inside the
-          Windows <code>.exe</code>, macOS <code>.dmg</code>, and Linux <code>.AppImage</code>.
-          Download it standalone below if you ever need to replace it.
-        </p>
-
-        <dl className="ns-pack-specs">
-          <div>
-            <dt>Model file</dt>
-            <dd>SmolLM2-360M-Q4_K_M.gguf</dd>
-          </div>
-          <div>
-            <dt>Download size</dt>
-            <dd>{packSize}</dd>
-          </div>
-          <div>
-            <dt>Mirror</dt>
-            <dd>Hugging Face CDN</dd>
-          </div>
-          <div>
-            <dt>Execution</dt>
-            <dd>On-device CPU</dd>
-          </div>
-        </dl>
-
-        <motion.a
-          whileTap={{ scale: 0.98 }}
-          href={AI_MODEL_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="ns-btn ns-btn-signal ns-btn-full"
-        >
-          <Download size={14} />
-          Get helper model ({packSize})
-        </motion.a>
-
-        <div className="ns-code-block ns-code-block-muted">
-          <div className="ns-code-head">
-            <span className="ns-code-label">
-              <Terminal size={12} />
-              Windows command
-            </span>
-            <button
-              type="button"
-              className="ns-copy-inline"
-              onClick={() => void copy('ai-win', aiCurlWin)}
-            >
-              {copiedId === 'ai-win' ? <Check size={12} /> : <Copy size={12} />}
-              {copiedId === 'ai-win' ? 'Copied' : 'Copy'}
-            </button>
-          </div>
-          <code>{aiCurlWin}</code>
-        </div>
-
-        <div className="ns-code-block ns-code-block-muted">
-          <div className="ns-code-head">
-            <span className="ns-code-label">
-              <Terminal size={12} />
-              Linux / macOS command
-            </span>
-            <button
-              type="button"
-              className="ns-copy-inline"
-              onClick={() => void copy('ai-unix', aiCurlUnix)}
-            >
-              {copiedId === 'ai-unix' ? <Check size={12} /> : <Copy size={12} />}
-              {copiedId === 'ai-unix' ? 'Copied' : 'Copy'}
-            </button>
-          </div>
-          <code>{aiCurlUnix}</code>
         </div>
       </SpotlightSurface>
     </div>
