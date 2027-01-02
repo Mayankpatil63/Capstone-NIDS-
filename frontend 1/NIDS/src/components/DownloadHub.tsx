@@ -1,23 +1,49 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Download, FileArchive, Terminal } from 'lucide-react';
+import { Check, Copy, Download, Terminal } from 'lucide-react';
 import { SpotlightSurface } from './SpotlightSurface';
 import {
   type AssistantPackStatus,
   type BundleManifest,
 } from '../lib/saasApi';
 
+export type PlatformKey = 'windows' | 'macos' | 'linux';
+
+export const HF_DOWNLOAD_BASE =
+  'https://huggingface.co/datasets/Mayank1418/NIDSdataset/resolve/main';
+
+export const INSTALLER_FILES: Record<PlatformKey, { filename: string; label: string; url: string }> = {
+  windows: {
+    filename: 'NIDS-Sentinel-Setup.exe',
+    label: 'Windows (.exe)',
+    url: `${HF_DOWNLOAD_BASE}/NIDS-Sentinel-Setup.exe?download=true`,
+  },
+  macos: {
+    filename: 'NIDS-Sentinel-macOS.dmg',
+    label: 'macOS (.dmg)',
+    url: `${HF_DOWNLOAD_BASE}/NIDS-Sentinel-macOS.dmg?download=true`,
+  },
+  linux: {
+    filename: 'NIDS-Sentinel-Linux-x86_64.AppImage',
+    label: 'Linux (.AppImage)',
+    url: `${HF_DOWNLOAD_BASE}/NIDS-Sentinel-Linux-x86_64.AppImage?download=true`,
+  },
+};
+
+export function detectVisitorOs(): PlatformKey {
+  if (typeof navigator === 'undefined') return 'windows';
+  const ua = navigator.userAgent.toLowerCase();
+  if (ua.includes('mac os') || ua.includes('macintosh')) return 'macos';
+  if (ua.includes('linux') && !ua.includes('android')) return 'linux';
+  return 'windows';
+}
+
 interface DownloadHubProps {
   manifest: BundleManifest | null;
   assistantStatus: AssistantPackStatus | null;
 }
 
-type PlatformKey = 'windows' | 'macos' | 'linux';
-
 const SPRING = { type: 'spring' as const, stiffness: 360, damping: 36, mass: 0.9 };
-
-const RELEASE_BASE =
-  'https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0';
 
 const TABS: { id: PlatformKey; label: string }[] = [
   { id: 'windows', label: 'Windows (.exe)' },
@@ -26,7 +52,8 @@ const TABS: { id: PlatformKey; label: string }[] = [
 ];
 
 export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantStatus }: DownloadHubProps) {
-  const [platform, setPlatform] = useState<PlatformKey>('windows');
+  const initialOs = useMemo(() => detectVisitorOs(), []);
+  const [platform, setPlatform] = useState<PlatformKey>(initialOs);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const copy = async (id: string, text: string) => {
@@ -44,8 +71,6 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
     {
       title: string;
       kindLabel: string;
-      filename: string;
-      url: string;
       sizeLabel: string;
       description: string;
       prereq: string;
@@ -55,9 +80,7 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
     windows: {
       title: 'NIDS Sentinel for Windows',
       kindLabel: 'All-in-One Installer (.exe) + AI Helper Pack',
-      filename: 'NIDS-Sentinel-Setup.exe',
-      url: `${RELEASE_BASE}/NIDS-Sentinel-Setup.exe`,
-      sizeLabel: '~290 MB',
+      sizeLabel: '~287 MB',
       description:
         'Single Windows setup executable containing the compiled Web Dashboard UI (Light/Dark mode), FastAPI backend, all trained ML/1D-CNN models, nids-sensor.exe, the 258 MB SmolLM2 AI Helper Pack, and a Desktop shortcut creator.',
       prereq:
@@ -74,17 +97,15 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
           cmd: 'winget install -e --id Insecure.Npcap',
         },
         {
-          id: 'win-pip',
-          label: '3. Manual pip requirements (auto-runs on first launch)',
-          cmd: 'pip install -r backend/requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu',
+          id: 'win-curl',
+          label: '3. Direct terminal download (optional)',
+          cmd: `curl.exe -L -o NIDS-Sentinel-Setup.exe "${INSTALLER_FILES.windows.url}"`,
         },
       ],
     },
     macos: {
       title: 'NIDS Sentinel for macOS',
       kindLabel: 'Disk Image (.dmg) containing NIDS Sentinel.app + AI Helper Pack',
-      filename: 'NIDS-Sentinel-macOS.dmg',
-      url: `${RELEASE_BASE}/NIDS-Sentinel-macOS.dmg`,
       sizeLabel: '~290 MB',
       description:
         'Standard macOS disk image containing NIDS Sentinel.app with the compiled Web Dashboard UI, FastAPI backend, trained ML/1D-CNN models, and the 258 MB SmolLM2 AI Helper Pack bundled inside Contents/Resources/app/.',
@@ -106,8 +127,6 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
     linux: {
       title: 'NIDS Sentinel for Linux',
       kindLabel: 'Self-Contained .AppImage + AI Helper Pack (x86_64)',
-      filename: 'NIDS-Sentinel-Linux-x86_64.AppImage',
-      url: `${RELEASE_BASE}/NIDS-Sentinel-Linux-x86_64.AppImage`,
       sizeLabel: '~290 MB',
       description:
         'Single executable AppImage bundling the compiled Web Dashboard UI, FastAPI backend, trained ML/1D-CNN models, and the 258 MB SmolLM2 AI Helper Pack. Installs cleanly to ~/.local/share/nids-sentinel on first launch.',
@@ -134,6 +153,7 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
   };
 
   const info = details[platform];
+  const file = INSTALLER_FILES[platform];
 
   return (
     <div className="ns-download-grid ns-download-single">
@@ -185,20 +205,13 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
             <div className="ns-dl-cta-row">
               <motion.a
                 whileTap={{ scale: 0.98 }}
-                href={info.url}
+                href={file.url}
+                download={file.filename}
                 className="ns-btn ns-btn-primary"
               >
                 <Download size={15} />
-                Download {info.filename}
+                Download {file.filename}
               </motion.a>
-              <a
-                href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/tag/v1.0.0"
-                target="_blank"
-                rel="noreferrer"
-                className="ns-btn ns-btn-secondary"
-              >
-                Release notes
-              </a>
             </div>
 
             {info.commands.map((c, idx) => (
@@ -229,18 +242,6 @@ export function DownloadHub({ manifest: _manifest, assistantStatus: _assistantSt
             </p>
           </motion.div>
         </AnimatePresence>
-
-        <div className="ns-checksum-bar">
-          <a
-            href={`${RELEASE_BASE}/SHA256SUMS.txt`}
-            target="_blank"
-            rel="noreferrer"
-            className="ns-link-btn"
-          >
-            <FileArchive size={13} />
-            Verify SHA256SUMS.txt (GitHub Release)
-          </a>
-        </div>
       </SpotlightSurface>
     </div>
   );

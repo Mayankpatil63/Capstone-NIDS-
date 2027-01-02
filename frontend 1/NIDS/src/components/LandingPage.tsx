@@ -18,7 +18,7 @@ import {
 } from 'recharts';
 import { BrandMark } from './BrandMark';
 import { ConfusionMatrixViz } from './ConfusionMatrixViz';
-import { DownloadHub } from './DownloadHub';
+import { DownloadHub, INSTALLER_FILES, detectVisitorOs } from './DownloadHub';
 import { HeroConsolePreview } from './HeroConsolePreview';
 import { PacketTapeCanvas } from './PacketTapeCanvas';
 import { SpotlightSurface } from './SpotlightSurface';
@@ -222,6 +222,7 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
   );
 
   const confusionMatrix = metrics.confusion_matrix ?? SAVED_ARTIFACT_METRICS.confusion_matrix!;
+  const visitorInstaller = useMemo(() => INSTALLER_FILES[detectVisitorOs()], []);
   const reasonsData = useMemo(
     () => [
       {
@@ -380,7 +381,8 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
                 >
                   <motion.a
                     whileTap={{ scale: 0.98 }}
-                    href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/NIDS-Sentinel-Setup.exe"
+                    href={visitorInstaller.url}
+                    download={visitorInstaller.filename}
                     className="ns-btn ns-btn-primary"
                   >
                     <Download size={16} />
@@ -828,7 +830,8 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
               <div className="ns-hero-cta">
                 <motion.a
                   whileTap={{ scale: 0.98 }}
-                  href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/NIDS-Sentinel-Setup.exe"
+                  href={visitorInstaller.url}
+                  download={visitorInstaller.filename}
                   className="ns-btn ns-btn-primary"
                 >
                   <Download size={16} />
@@ -852,13 +855,6 @@ export function LandingPage({ session, onOpenAuth }: LandingPageProps) {
             <BrandMark size={22} />
             <div className="ns-footer-links">
               <a href="#downloads">Downloads</a>
-              <a
-                href="https://github.com/Mayankpatil63/Capstone-NIDS-/releases/download/v1.0.0/SHA256SUMS.txt"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Checksums
-              </a>
               <a href="#accuracy">Benchmarks</a>
               <a href="#compare">Compare</a>
               <a href="#deploy">Deploy</a>
